@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WA — Personal Progress</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Lock Screen -->
+<section id="lock-screen" class="screen active">
+  <div class="container lock-container">
+    <div class="logo">WA</div>
+    <h1>Private Progress Tracker</h1>
+    <p>Enter password</p>
+    <div class="password-row">
+      <input type="password" id="password-input" autocomplete="off" placeholder="Password">
+      <button onclick="toggleShow()" aria-label="Show password">👁</button>
+    </div>
+    <button onclick="unlockApp()" class="btn-primary">Unlock</button>
+    <p id="password-error" class="error-msg">Incorrect password</p>
+  </div>
+</section>
+
+<!-- Main App -->
+<main id="app" class="hidden">
+
+  <!-- Quick Hide Overlay -->
+  <div id="hide-overlay" class="hide-overlay hidden">
+    <div class="hide-content">
+      <h2>WA</h2>
+      <p>Private mode active</p>
+      <button onclick="showDashboard()" class="btn-secondary">Show Dashboard</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo-small">WA</div>
+    <h2>Dashboard</h2>
+    <button onclick="quickHide()" class="icon-btn" aria-label="Quick hide">👁 Hide</button>
+  </header>
+
+  <!-- Content -->
+  <div class="content" id="main-content">
+
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view active">
+      <div class="cards-grid">
+        <div class="card metric">
+          <span class="label">CURRENT STREAK</span>
+          <h3 id="current-streak">0 DAYS</h3>
+          <span>🔥</span>
+        </div>
+        <div class="card metric">
+          <span class="label">BEST STREAK</span>
+          <h3 id="best-streak">0 DAYS</h3>
+          <span>🏆</span>
+        </div>
+        <div class="card metric">
+          <span class="label">WA SCORE</span>
+          <h3 id="wa-score">0</h3>
+        </div>
+      </div>
+
+      <div class="card ring-card">
+        <svg class="progress-ring" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="85" class="ring-bg"/>
+          <circle cx="100" cy="100" r="85" class="ring-fill" stroke-dasharray="0 533"/>
+          <text x="100" y="95" text-anchor="middle" class="ring-percent">0%</text>
+          <text x="100" y="120" text-anchor="middle" class="ring-label">PROGRESS</text>
+        </svg>
+      </div>
+
+      <div class="card today-card">
+        <h3>TODAY</h3>
+        <p id="today-date">Loading...</p>
+        <p id="today-status">Not recorded</p>
+        <button id="record-today-btn" onclick="openTodayModal()">Record Today</button>
+      </div>
+
+      <div class="card quote-card">
+        <p id="motivation-text">One day at a time.</p>
+      </div>
+    </section>
+
+    <!-- Calendar -->
+    <section id="view-calendar" class="view">
+      <div class="calendar-header">
+        <button onclick="changeMonth(-1)">‹</button>
+        <h3 id="month-label">August 2026</h3>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+      <div class="legend">
+        <span><span class="dot empty"></span> No entry</span>
+        <span><span class="dot success"></span> Successful</span>
+        <span><span class="dot unsuccessful"></span> Unsuccessful</span>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section id="view-stats" class="view">
+      <h3>STATISTICS</h3>
+      <div class="stats-grid">
+        <div class="stat-row"><span>Current Streak</span><strong id="stats-streak">0</strong></div>
+        <div class="stat-row"><span>Best Streak</span><strong id="stats-best">0</strong></div>
+        <div class="stat-row"><span>WA Score</span><strong id="stats-score">0</strong></div>
+        <div class="stat-row"><span>Successful Days</span><strong id="stats-success">0</strong></div>
+        <div class="stat-row"><span>Unsuccessful Days</span><strong id="stats-unsuccess">0</strong></div>
+        <div class="stat-row"><span>Recorded Days</span><strong id="stats-recorded">0</strong></div>
+        <div class="stat-row"><span>Consistency</span><strong id="stats-consistency">0%</strong></div>
+      </div>
+      <div class="card weekly-chart" id="weekly-chart"></div>
+      <div class="card monthly-chart" id="monthly-chart"></div>
+    </section>
+
+    <!-- Achievements -->
+    <section id="view-achievements" class="view">
+      <h3>ACHIEVEMENTS</h3>
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view">
+      <h3>SETTINGS</h3>
+      <div class="settings-block">
+        <h4>Privacy</h4>
+        <label>Auto Lock
+          <select id="auto-lock" onchange="updateAutoLock(this.value)">
+            <option value="0">Off</option>
+            <option value="60">1 minute</option>
+            <option value="300">5 minutes</option>
+            <option value="600">10 minutes</option>
+            <option value="1800">30 minutes</option>
+          </select>
+        </label>
+      </div>
+      <div class="settings-block">
+        <h4>History</h4>
+        <button onclick="enterEditMode()" class="btn-secondary">Edit Mode</button>
+      </div>
+      <div class="settings-block">
+        <h4>Data</h4>
+        <button onclick="exportBackup()" class="btn-secondary">Export Backup</button>
+        <input type="file" id="import-file" accept=".json" onchange="importBackup(this)" hidden>
+        <button onclick="document.getElementById('import-file').click()" class="btn-secondary">Import Backup</button>
+        <button onclick="confirmClear()" class="btn-danger">Clear All Data</button>
+      </div>
+      <div class="settings-block">
+        <h4>Appearance</h4>
+        <div class="theme-buttons">
+          <button onclick="setTheme('dark')" class="btn-secondary">Dark</button>
+          <button onclick="setTheme('light')" class="btn-secondary">Light</button>
+          <button onclick="setTheme('system')" class="btn-secondary">System</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button onclick="showView('dashboard')" class="nav-btn active" aria-label="Dashboard">
+      <span>🏠</span><span>Dashboard</span>
+    </button>
+    <button onclick="showView('calendar')" class="nav-btn" aria-label="Calendar">
+      <span>📅</span><span>Calendar</span>
+    </button>
+    <button onclick="showView('stats')" class="nav-btn" aria-label="Statistics">
+      <span>📊</span><span>Stats</span>
+    </button>
+    <button onclick="showView('achievements')" class="nav-btn" aria-label="Achievements">
+      <span>🏆</span><span>Awards</span>
+    </button>
+    <button onclick="showView('settings')" class="nav-btn" aria-label="Settings">
+      <span>⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+</main>
+
+<!-- Modal -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <h3 id="modal-title">Title</h3>
+    <p id="modal-date"></p>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- Edit Mode Banner -->
+<div id="edit-banner" class="edit-banner hidden">⚠ EDIT MODE ACTIVE <button onclick="exitEditMode()">Exit</button></div>
+
+<script src="script.js"></script>
+</body>
+</html>
