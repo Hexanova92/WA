@@ -1,197 +1,364 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<meta name="robots" content="noindex, nofollow" />
 <title>WA — Personal Progress</title>
-<link rel="stylesheet" href="style.css">
+<!-- Simple neutral text favicon (inline SVG, no network request) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366F1'/%3E%3Ctext x='32' y='42' font-family='Arial,Helvetica,sans-serif' font-size='26' font-weight='700' fill='%23F9FAFB' text-anchor='middle'%3EWA%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<!-- Lock Screen -->
-<section id="lock-screen" class="screen active">
-  <div class="container lock-container">
-    <div class="logo">WA</div>
-    <h1>Private Progress Tracker</h1>
-    <p>Enter password</p>
-    <div class="password-row">
-      <input type="password" id="password-input" autocomplete="off" placeholder="Password">
-      <button onclick="toggleShow()" aria-label="Show password">👁</button>
+<!-- ============================================================
+     WELCOME / FIRST USE
+     ============================================================ -->
+<section id="welcomeScreen" class="overlay hidden" aria-labelledby="welcomeTitle">
+  <div class="overlay-card">
+    <div class="brand-mark" aria-hidden="true">WA</div>
+    <h1 id="welcomeTitle" class="overlay-title">Welcome</h1>
+    <p class="overlay-sub">Your private progress tracker.</p>
+    <p class="muted small">Everything stays on this device. Nothing is uploaded, and no account is needed.</p>
+    <div class="stack" id="welcomeStep1">
+      <button class="btn btn-primary" id="welcomeContinue" type="button">Continue</button>
     </div>
-    <button onclick="unlockApp()" class="btn-primary">Unlock</button>
-    <p id="password-error" class="error-msg">Incorrect password</p>
+
+    <form class="stack hidden" id="welcomeStep2" autocomplete="off">
+      <p class="label-lead">Create your access password</p>
+      <label class="field-label" for="welcomePass">Password</label>
+      <div class="pass-wrap">
+        <input class="input" type="password" id="welcomePass" name="welcomePass" inputmode="text"
+               autocomplete="new-password" placeholder="••••••••" aria-describedby="welcomeErr" />
+        <button class="pass-toggle" type="button" data-toggle="welcomePass" aria-label="Show password">👁</button>
+      </div>
+      <p class="err" id="welcomeErr" role="alert" aria-live="assertive"></p>
+      <button class="btn btn-primary" type="submit">Set Password</button>
+      <p class="muted xsmall">Local-only protection: it keeps casual eyes out, but it is not cryptographic security.</p>
+    </form>
   </div>
 </section>
 
-<!-- Main App -->
-<main id="app" class="hidden">
-
-  <!-- Quick Hide Overlay -->
-  <div id="hide-overlay" class="hide-overlay hidden">
-    <div class="hide-content">
-      <h2>WA</h2>
-      <p>Private mode active</p>
-      <button onclick="showDashboard()" class="btn-secondary">Show Dashboard</button>
-    </div>
+<!-- ============================================================
+     LOCK SCREEN
+     ============================================================ -->
+<section id="lockScreen" class="overlay" aria-labelledby="lockTitle">
+  <div class="overlay-card">
+    <div class="brand-mark" aria-hidden="true">WA</div>
+    <h1 id="lockTitle" class="overlay-title">WA</h1>
+    <p class="overlay-sub">Private Progress Tracker</p>
+    <form class="stack" id="lockForm" autocomplete="off">
+      <label class="field-label" for="lockPass">Enter password</label>
+      <div class="pass-wrap">
+        <input class="input" type="password" id="lockPass" name="lockPass"
+               autocomplete="current-password" placeholder="••••••••" aria-describedby="lockErr" />
+        <button class="pass-toggle" type="button" data-toggle="lockPass" aria-label="Show password">👁</button>
+      </div>
+      <p class="err" id="lockErr" role="alert" aria-live="assertive"></p>
+      <button class="btn btn-primary" type="submit">Unlock</button>
+    </form>
+    <p class="muted xsmall">Data is stored in this browser only.</p>
   </div>
+</section>
 
-  <!-- Header -->
-  <header class="app-header">
-    <div class="logo-small">WA</div>
-    <h2>Dashboard</h2>
-    <button onclick="quickHide()" class="icon-btn" aria-label="Quick hide">👁 Hide</button>
+<!-- ============================================================
+     QUICK HIDE / PRIVATE MODE
+     ============================================================ -->
+<section id="privacyScreen" class="overlay hidden" aria-labelledby="privTitle">
+  <div class="overlay-card">
+    <div class="brand-mark" aria-hidden="true">WA</div>
+    <h1 id="privTitle" class="overlay-title">WA</h1>
+    <p class="overlay-sub">Private mode active</p>
+    <button class="btn btn-primary" id="privShow" type="button">Show Dashboard</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     APPLICATION SHELL
+     ============================================================ -->
+<div id="app" class="app hidden">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">WA</span>
+        <span class="brand-text">
+          <strong>WA</strong>
+          <small class="muted">Personal Progress</small>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnHide" type="button" aria-label="Hide screen (private mode)" title="Hide">👁</button>
+        <button class="icon-btn" id="btnLock" type="button" aria-label="Lock application" title="Lock">🔒</button>
+      </div>
+    </div>
+    <div id="editBanner" class="edit-banner hidden" role="status">
+      <span>⚠ EDIT MODE</span>
+      <button class="btn btn-tiny btn-ghost" id="btnExitEdit" type="button">Exit Edit Mode</button>
+    </div>
   </header>
 
-  <!-- Content -->
-  <div class="content" id="main-content">
+  <div class="shell">
 
-    <!-- Dashboard -->
-    <section id="view-dashboard" class="view active">
-      <div class="cards-grid">
-        <div class="card metric">
-          <span class="label">CURRENT STREAK</span>
-          <h3 id="current-streak">0 DAYS</h3>
-          <span>🔥</span>
+    <!-- Desktop / tablet sidebar -->
+    <nav class="sidebar" aria-label="Primary">
+      <button class="side-link active" data-view="dashboard" type="button"><span aria-hidden="true">🏠</span> Dashboard</button>
+      <button class="side-link" data-view="calendar" type="button"><span aria-hidden="true">📅</span> Calendar</button>
+      <button class="side-link" data-view="stats" type="button"><span aria-hidden="true">📊</span> Stats</button>
+      <button class="side-link" data-view="awards" type="button"><span aria-hidden="true">🏆</span> Awards</button>
+      <button class="side-link" data-view="settings" type="button"><span aria-hidden="true">⚙️</span> Settings</button>
+      <div class="side-foot muted xsmall">Local device storage only.</div>
+    </nav>
+
+    <main class="main" id="mainArea">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="view" id="view-dashboard" aria-labelledby="dashTitle">
+        <h2 class="view-title" id="dashTitle">Dashboard</h2>
+
+        <p class="motivation" id="motivation"></p>
+
+        <div class="stat-grid">
+          <article class="card stat-card">
+            <p class="stat-label">Current Streak</p>
+            <p class="stat-value"><span id="dashCurrent">0</span> <span class="stat-unit">days</span></p>
+            <span class="stat-emoji" aria-hidden="true">🔥</span>
+          </article>
+          <article class="card stat-card">
+            <p class="stat-label">Best Streak</p>
+            <p class="stat-value"><span id="dashBest">0</span> <span class="stat-unit">days</span></p>
+            <span class="stat-emoji" aria-hidden="true">🏆</span>
+          </article>
+          <article class="card stat-card wide">
+            <p class="stat-label">WA Score</p>
+            <p class="stat-value" id="dashScore">0</p>
+            <span class="stat-emoji" aria-hidden="true">✨</span>
+          </article>
         </div>
-        <div class="card metric">
-          <span class="label">BEST STREAK</span>
-          <h3 id="best-streak">0 DAYS</h3>
-          <span>🏆</span>
-        </div>
-        <div class="card metric">
-          <span class="label">WA SCORE</span>
-          <h3 id="wa-score">0</h3>
-        </div>
-      </div>
 
-      <div class="card ring-card">
-        <svg class="progress-ring" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="85" class="ring-bg"/>
-          <circle cx="100" cy="100" r="85" class="ring-fill" stroke-dasharray="0 533"/>
-          <text x="100" y="95" text-anchor="middle" class="ring-percent">0%</text>
-          <text x="100" y="120" text-anchor="middle" class="ring-label">PROGRESS</text>
-        </svg>
-      </div>
+        <article class="card ring-card">
+          <div class="ring-head">
+            <h3 class="card-title">Progress</h3>
+            <div class="seg" role="group" aria-label="Progress period">
+              <button class="seg-btn" data-period="7" type="button">7d</button>
+              <button class="seg-btn" data-period="30" type="button">30d</button>
+              <button class="seg-btn active" data-period="all" type="button">All</button>
+            </div>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 200 200" role="img" aria-labelledby="ringDesc">
+              <title id="ringDesc">Progress ring</title>
+              <circle class="ring-bg" cx="100" cy="100" r="86" />
+              <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="86" />
+            </svg>
+            <div class="ring-center">
+              <span class="ring-pct" id="ringPct">0%</span>
+              <span class="ring-cap">PROGRESS</span>
+            </div>
+          </div>
+          <p class="muted small center" id="ringDetail">No entries recorded yet.</p>
+        </article>
 
-      <div class="card today-card">
-        <h3>TODAY</h3>
-        <p id="today-date">Loading...</p>
-        <p id="today-status">Not recorded</p>
-        <button id="record-today-btn" onclick="openTodayModal()">Record Today</button>
-      </div>
+        <article class="card" id="todayCard">
+          <h3 class="card-title">Today</h3>
+          <p class="today-date" id="todayDate">—</p>
+          <div class="row-between">
+            <span class="muted">Status</span>
+            <span class="pill pill-neutral" id="todayStatus">Not recorded</span>
+          </div>
+          <button class="btn btn-primary full" id="btnRecordToday" type="button">Record Today</button>
+          <p class="muted xsmall center" id="todayNote">One entry per day. Entries lock after recording.</p>
+        </article>
 
-      <div class="card quote-card">
-        <p id="motivation-text">One day at a time.</p>
-      </div>
-    </section>
+        <article class="card">
+          <div class="row-between">
+            <h3 class="card-title">Current Goal</h3>
+            <button class="btn btn-tiny btn-ghost" id="btnGoalQuick" type="button">Change</button>
+          </div>
+          <p class="goal-target"><span id="goalTarget">30</span> DAYS</p>
+          <p class="muted small" id="goalCount">0 / 30</p>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalBarWrap">
+            <div class="bar-fill" id="goalBar"></div>
+          </div>
+          <p class="muted small" id="goalRemain">30 days remaining</p>
+        </article>
+      </section>
 
-    <!-- Calendar -->
-    <section id="view-calendar" class="view">
-      <div class="calendar-header">
-        <button onclick="changeMonth(-1)">‹</button>
-        <h3 id="month-label">August 2026</h3>
-        <button onclick="changeMonth(1)">›</button>
-      </div>
-      <div class="calendar-grid" id="calendar-grid"></div>
-      <div class="legend">
-        <span><span class="dot empty"></span> No entry</span>
-        <span><span class="dot success"></span> Successful</span>
-        <span><span class="dot unsuccessful"></span> Unsuccessful</span>
-      </div>
-    </section>
+      <!-- ================= CALENDAR ================= -->
+      <section class="view hidden" id="view-calendar" aria-labelledby="calTitle">
+        <h2 class="view-title" id="calTitle">Calendar</h2>
+        <article class="card">
+          <div class="cal-head">
+            <button class="icon-btn" id="calPrev" type="button" aria-label="Previous month">‹</button>
+            <h3 class="cal-month" id="calMonth">—</h3>
+            <button class="icon-btn" id="calNext" type="button" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-dow" aria-hidden="true">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <button class="btn btn-ghost full" id="calToday" type="button">Jump to current month</button>
+          <ul class="legend">
+            <li><span class="dot dot-empty" aria-hidden="true"></span> No entry</li>
+            <li><span class="dot dot-success" aria-hidden="true"></span> Successful</li>
+            <li><span class="dot dot-fail" aria-hidden="true"></span> Unsuccessful</li>
+          </ul>
+        </article>
 
-    <!-- Statistics -->
-    <section id="view-stats" class="view">
-      <h3>STATISTICS</h3>
-      <div class="stats-grid">
-        <div class="stat-row"><span>Current Streak</span><strong id="stats-streak">0</strong></div>
-        <div class="stat-row"><span>Best Streak</span><strong id="stats-best">0</strong></div>
-        <div class="stat-row"><span>WA Score</span><strong id="stats-score">0</strong></div>
-        <div class="stat-row"><span>Successful Days</span><strong id="stats-success">0</strong></div>
-        <div class="stat-row"><span>Unsuccessful Days</span><strong id="stats-unsuccess">0</strong></div>
-        <div class="stat-row"><span>Recorded Days</span><strong id="stats-recorded">0</strong></div>
-        <div class="stat-row"><span>Consistency</span><strong id="stats-consistency">0%</strong></div>
-      </div>
-      <div class="card weekly-chart" id="weekly-chart"></div>
-      <div class="card monthly-chart" id="monthly-chart"></div>
-    </section>
+        <article class="card">
+          <h3 class="card-title">This month</h3>
+          <div class="mini-grid">
+            <div class="mini-stat"><span class="mini-num ok" id="calMonthOk">0</span><span class="muted xsmall">Successful</span></div>
+            <div class="mini-stat"><span class="mini-num bad" id="calMonthBad">0</span><span class="muted xsmall">Unsuccessful</span></div>
+            <div class="mini-stat"><span class="mini-num" id="calMonthTotal">0</span><span class="muted xsmall">Recorded</span></div>
+            <div class="mini-stat"><span class="mini-num" id="calMonthPct">0%</span><span class="muted xsmall">Consistency</span></div>
+          </div>
+        </article>
+      </section>
 
-    <!-- Achievements -->
-    <section id="view-achievements" class="view">
-      <h3>ACHIEVEMENTS</h3>
-      <div class="achievements-grid" id="achievements-grid"></div>
-    </section>
+      <!-- ================= STATISTICS ================= -->
+      <section class="view hidden" id="view-stats" aria-labelledby="statsTitle">
+        <h2 class="view-title" id="statsTitle">Statistics</h2>
 
-    <!-- Settings -->
-    <section id="view-settings" class="view">
-      <h3>SETTINGS</h3>
-      <div class="settings-block">
-        <h4>Privacy</h4>
-        <label>Auto Lock
-          <select id="auto-lock" onchange="updateAutoLock(this.value)">
-            <option value="0">Off</option>
-            <option value="60">1 minute</option>
-            <option value="300">5 minutes</option>
-            <option value="600">10 minutes</option>
-            <option value="1800">30 minutes</option>
-          </select>
-        </label>
-      </div>
-      <div class="settings-block">
-        <h4>History</h4>
-        <button onclick="enterEditMode()" class="btn-secondary">Edit Mode</button>
-      </div>
-      <div class="settings-block">
-        <h4>Data</h4>
-        <button onclick="exportBackup()" class="btn-secondary">Export Backup</button>
-        <input type="file" id="import-file" accept=".json" onchange="importBackup(this)" hidden>
-        <button onclick="document.getElementById('import-file').click()" class="btn-secondary">Import Backup</button>
-        <button onclick="confirmClear()" class="btn-danger">Clear All Data</button>
-      </div>
-      <div class="settings-block">
-        <h4>Appearance</h4>
-        <div class="theme-buttons">
-          <button onclick="setTheme('dark')" class="btn-secondary">Dark</button>
-          <button onclick="setTheme('light')" class="btn-secondary">Light</button>
-          <button onclick="setTheme('system')" class="btn-secondary">System</button>
-        </div>
-      </div>
-    </section>
+        <article class="card">
+          <h3 class="card-title">Overview</h3>
+          <ul class="kv" id="statsList"></ul>
+        </article>
 
+        <article class="card">
+          <h3 class="card-title">This week</h3>
+          <ul class="week-list" id="weekList"></ul>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">This month</h3>
+          <div class="mini-grid">
+            <div class="mini-stat"><span class="mini-num ok" id="mOk">0</span><span class="muted xsmall">Successful</span></div>
+            <div class="mini-stat"><span class="mini-num bad" id="mBad">0</span><span class="muted xsmall">Unsuccessful</span></div>
+            <div class="mini-stat"><span class="mini-num" id="mTotal">0</span><span class="muted xsmall">Recorded</span></div>
+            <div class="mini-stat"><span class="mini-num" id="mPct">0%</span><span class="muted xsmall">Consistency</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Weekly activity</h3>
+          <p class="muted xsmall">Successful days by weekday (all history)</p>
+          <div class="chart" id="weekChart"></div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Monthly overview</h3>
+          <p class="muted xsmall" id="monthChartLabel">—</p>
+          <div class="month-strip" id="monthStrip"></div>
+          <p class="muted xsmall">Each block is one day of the displayed month.</p>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Last 6 months</h3>
+          <div class="chart" id="sixChart"></div>
+        </article>
+      </section>
+
+      <!-- ================= ACHIEVEMENTS ================= -->
+      <section class="view hidden" id="view-awards" aria-labelledby="awTitle">
+        <h2 class="view-title" id="awTitle">Achievements</h2>
+
+        <article class="card pb-card">
+          <h3 class="card-title">Personal Best</h3>
+          <p class="muted small">Longest streak</p>
+          <p class="pb-value"><span id="pbValue">0</span> DAYS</p>
+        </article>
+
+        <div class="ach-list" id="achList"></div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="view hidden" id="view-settings" aria-labelledby="setTitle">
+        <h2 class="view-title" id="setTitle">Settings</h2>
+
+        <article class="card">
+          <h3 class="card-title">Privacy</h3>
+          <fieldset class="fieldset">
+            <legend class="field-label">Auto Lock</legend>
+            <div class="radio-list" id="autoLockList"></div>
+          </fieldset>
+          <button class="btn btn-ghost full" id="btnQuickHide" type="button">👁 Quick Hide</button>
+          <p class="muted xsmall">Quick Hide instantly replaces the screen with a neutral panel.</p>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Goal</h3>
+          <div class="chip-row" id="goalChips"></div>
+          <p class="muted xsmall">Changing the goal never deletes recorded history.</p>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">History</h3>
+          <p class="muted small">Edit history — modify recorded entries.</p>
+          <button class="btn btn-primary full" id="btnEditMode" type="button">Edit Mode</button>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Data</h3>
+          <button class="btn btn-ghost full" id="btnExport" type="button">Export Backup</button>
+          <button class="btn btn-ghost full" id="btnImport" type="button">Import Backup</button>
+          <input type="file" id="importFile" accept="application/json,.json" class="hidden-file" aria-hidden="true" tabindex="-1" />
+          <button class="btn btn-danger full" id="btnClear" type="button">Clear All Data</button>
+          <p class="muted xsmall">Browser storage belongs to this browser and device. Clearing site data, private windows, or device resets can remove it — keep backups.</p>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Appearance</h3>
+          <div class="chip-row" id="themeChips">
+            <button class="chip" data-theme-opt="dark" type="button">Dark Mode</button>
+            <button class="chip" data-theme-opt="light" type="button">Light Mode</button>
+            <button class="chip" data-theme-opt="system" type="button">System Default</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">About</h3>
+          <p class="muted small">WA keeps everything offline on this device. There is no account, no server, and no synchronisation. The password is a simple privacy layer for everyday use — it is not strong security against someone with technical access to the device.</p>
+          <p class="muted xsmall">Data version <span id="aboutVersion">1</span></p>
+        </article>
+      </section>
+
+    </main>
   </div>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <button onclick="showView('dashboard')" class="nav-btn active" aria-label="Dashboard">
-      <span>🏠</span><span>Dashboard</span>
-    </button>
-    <button onclick="showView('calendar')" class="nav-btn" aria-label="Calendar">
-      <span>📅</span><span>Calendar</span>
-    </button>
-    <button onclick="showView('stats')" class="nav-btn" aria-label="Statistics">
-      <span>📊</span><span>Stats</span>
-    </button>
-    <button onclick="showView('achievements')" class="nav-btn" aria-label="Achievements">
-      <span>🏆</span><span>Awards</span>
-    </button>
-    <button onclick="showView('settings')" class="nav-btn" aria-label="Settings">
-      <span>⚙️</span><span>Settings</span>
-    </button>
+  <!-- Mobile bottom navigation -->
+  <nav class="bottomnav" aria-label="Primary mobile">
+    <button class="nav-btn active" data-view="dashboard" type="button"><span aria-hidden="true">🏠</span><small>Home</small></button>
+    <button class="nav-btn" data-view="calendar" type="button"><span aria-hidden="true">📅</span><small>Calendar</small></button>
+    <button class="nav-btn" data-view="stats" type="button"><span aria-hidden="true">📊</span><small>Stats</small></button>
+    <button class="nav-btn" data-view="awards" type="button"><span aria-hidden="true">🏆</span><small>Awards</small></button>
+    <button class="nav-btn" data-view="settings" type="button"><span aria-hidden="true">⚙️</span><small>Settings</small></button>
   </nav>
-</main>
+</div>
 
-<!-- Modal -->
-<div id="modal" class="modal hidden">
-  <div class="modal-content">
-    <h3 id="modal-title">Title</h3>
-    <p id="modal-date"></p>
-    <div id="modal-body"></div>
-    <div class="modal-actions" id="modal-actions"></div>
+<!-- ============================================================
+     GENERIC MODAL / TOAST / ACHIEVEMENT POPUP
+     ============================================================ -->
+<div class="modal-root hidden" id="modalRoot" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal" role="document">
+    <h3 class="modal-title" id="modalTitle">—</h3>
+    <p class="modal-sub" id="modalSub"></p>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
   </div>
 </div>
 
-<!-- Edit Mode Banner -->
-<div id="edit-banner" class="edit-banner hidden">⚠ EDIT MODE ACTIVE <button onclick="exitEditMode()">Exit</button></div>
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<div class="ach-pop hidden" id="achPop" role="status" aria-live="polite">
+  <span class="ach-pop-icon" aria-hidden="true">🏆</span>
+  <div>
+    <strong>ACHIEVEMENT UNLOCKED</strong>
+    <span id="achPopName">—</span>
+  </div>
+</div>
 
 <script src="script.js"></script>
 </body>
